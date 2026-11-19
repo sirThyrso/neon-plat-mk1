@@ -1,0 +1,129 @@
+﻿.panel {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  max-width: 560px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 26px 64px #0009;
+  font-family: var(--mono);
+}
+.panel::before, .panel::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+.panel::before { inset: -1px auto auto -1px; border-top: 2px solid var(--green); border-left: 2px solid var(--green); }
+.panel::after { inset: auto -1px -1px auto; border-bottom: 2px solid var(--orange); border-right: 2px solid var(--orange); }
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  padding: .75rem clamp(.65rem, 2vw, 1.15rem);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.system { color: var(--ink); }
+.demo { color: var(--orange); }
+.stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(224px, 25vw, 340px);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    linear-gradient(#b5c6d00b 1px, transparent 1px) center / 22px 22px,
+    linear-gradient(90deg, #b5c6d00b 1px, transparent 1px) center / 22px 22px,
+    var(--surface);
+}
+.stage:focus-visible { outline-offset: -3px; }
+.stage[aria-disabled="true"] { cursor: progress; }
+.dial { display: block; width: 100%; height: 100%; min-height: 0; padding: .25rem; }
+.structure { stroke: var(--line); }
+.rings { stroke: #65727b; }
+.majorTick { stroke: var(--muted); stroke-width: 1.5; }
+.coordinates { fill: var(--muted); stroke: none; font-size: 8px; letter-spacing: .08em; }
+.sweep, .manualSweep, .reader, .outerRotor, .innerRotor { transform-origin: 0 0; }
+.sweep, .manualSweep { color: var(--green); opacity: 0; }
+.reader { stroke: var(--green); stroke-width: 1.25; opacity: .58; }
+.recognition { color: var(--green); }
+.accent { stroke: var(--orange); }
+.result {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  padding: .65rem clamp(.65rem, 2vw, 1.15rem);
+  border-block: 1px solid var(--line);
+  background: #a8ff3e0b;
+  color: var(--green);
+  font: 700 clamp(.88rem, 1.6vw, 1.15rem)/1.2 var(--display);
+  letter-spacing: .1em;
+}
+.result span { width: .42rem; height: .42rem; background: currentColor; transform: rotate(45deg); }
+.readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.readouts > div { min-width: 0; padding: .62rem clamp(.65rem, 2vw, 1.15rem); }
+.readouts > div:nth-child(odd) { border-right: 1px solid var(--line); }
+.readouts > div:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+.readouts dt { color: var(--muted); font-size: .62rem; letter-spacing: .09em; }
+.readouts dd { margin: .17rem 0 0; font-size: .75rem; font-weight: 700; }
+.recognition, .readouts dd { transition: filter 380ms ease, color 380ms ease; }
+.stage:focus-visible .recognition { filter: drop-shadow(0 0 3px #a8ff3e50); }
+.stage:focus-visible ~ .readouts dd, .panel[data-scanning="true"] .readouts > :nth-child(3) dd { color: var(--green); }
+@media (hover: hover) and (pointer: fine) {
+  .stage:hover .recognition { filter: drop-shadow(0 0 3px #a8ff3e50); }
+  .stage:hover ~ .readouts dd { color: var(--green); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header, .structure { animation: reveal 320ms ease-out both; }
+  .rings { animation: reveal 430ms 180ms ease-out both; }
+  .sweep { animation: sweep-once 1.02s 480ms ease-in-out both; }
+  .recognition { animation: reveal 360ms 1.28s ease-out both; }
+  .readouts { animation: reveal 390ms 1.37s ease-out both; }
+  .result { animation: reveal 340ms 1.62s ease-out both; }
+  .reader { animation: reader-in 340ms 1.62s ease-out both, turn 28s 1.96s linear infinite; }
+  .outerRotor { animation: turn 110s linear infinite; }
+  .innerRotor { animation: turn 155s linear infinite reverse; }
+  .marker { animation: idle-pulse 9s ease-in-out infinite; }
+  .manualSweep { animation: sweep-once 1.65s 80ms ease-in-out both; }
+  .scanLight { animation: ring-light 780ms 120ms ease-out both; }
+  .scanLight:nth-child(2) { animation-delay: 400ms; }
+  .scanLight:nth-child(3) { animation-delay: 680ms; }
+  .panel[data-visible="false"] :is(.outerRotor, .innerRotor, .marker, .reader) { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .stage:hover .marker { animation: pointer-pulse 650ms ease-out both; }
+}
+
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reader-in { from { opacity: 0; } to { opacity: .58; } }
+@keyframes sweep-once {
+  from { opacity: 0; transform: rotate(-45deg); }
+  20%, 70% { opacity: .85; }
+  to { opacity: 0; transform: rotate(315deg); }
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes idle-pulse {
+  0%, 76%, 100% { opacity: 1; }
+  84% { opacity: .68; }
+}
+@keyframes pointer-pulse {
+  0%, 100% { filter: none; }
+  40% { filter: drop-shadow(0 0 4px #a8ff3eaa); }
+}
+@keyframes ring-light {
+  0%, 100% { opacity: 0; }
+  45% { opacity: .49; }
+}

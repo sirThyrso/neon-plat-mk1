@@ -91,7 +91,7 @@ test('configuração vazia ou inválida nunca gera um link de WhatsApp', () => {
 
 test('contato geral usa o número comercial e a mensagem padronizada', () => {
   assert.equal(WHATSAPP_NUMBER, '5513997391390');
-  assert.equal(GENERAL_CONTACT_MESSAGE, 'Olá! Conheci a NEON//PLAT pelo site e gostaria de saber mais sobre os serviços de platinas.');
+  assert.equal(GENERAL_CONTACT_MESSAGE, 'Olá! Conheci a PLAT//CORE pelo site e gostaria de saber mais sobre os serviços de platinas.');
   const href = getWhatsAppUrl(GENERAL_CONTACT_MESSAGE);
   assert.equal(href, `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(GENERAL_CONTACT_MESSAGE)}`);
   assert.equal(new URL(href).searchParams.get('text'), GENERAL_CONTACT_MESSAGE);

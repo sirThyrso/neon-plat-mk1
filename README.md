@@ -1,4 +1,4 @@
-# NEON//PLAT — Versão 1.0
+# PLAT//CORE — Versão 1.0
 
 Site vitrine em React + Vite, com catálogo oficial de serviços de platina.
 
