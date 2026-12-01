@@ -57,7 +57,7 @@ export default function TrophyIntelligence() {
   }
 
   return (
-    <aside ref={panelRef} className={styles.panel} data-visible={visible} data-scanning={scanning} data-testid="neonplat-terminal-console" aria-label="Simulação visual de reconhecimento de troféu">
+    <aside ref={panelRef} className={styles.panel} data-visible={visible} data-scanning={scanning} data-testid="plat-core-terminal-console" aria-label="Simulação visual de reconhecimento de troféu">
       <div className={styles.header}>
         <span>SCAN // 07</span>
         <span className={styles.system}>TROPHY INTELLIGENCE</span>

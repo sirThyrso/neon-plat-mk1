@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle } from 'lucide-react';
 import { GENERAL_CONTACT_MESSAGE, getWhatsAppUrl } from '../config/whatsapp.js';
 import TrophyIntelligence from './TrophyIntelligence.jsx';
-import styles from "./NeonPlatHeroTerminal.module.css";
+import styles from "./PlatCoreHeroTerminal.module.css";
 
 const SERVICES = ["Platina completa", "Troféus específicos", "Conteúdo extra / DLC"];
 
-export default function NeonPlatHeroTerminal() {
+export default function PlatCoreHeroTerminal() {
   const headline = "SUA PRÓXIMA PLATINA COMEÇA AQUI.";
   const rootRef = useRef(null);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -47,7 +47,7 @@ export default function NeonPlatHeroTerminal() {
       className={`${styles.hero} ${reduceMotion ? styles.reduced : ""}`}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      data-testid="neonplat-terminal-hero"
+      data-testid="plat-core-terminal-hero"
       aria-label="PLAT//CORE — serviços de troféus e platinas PlayStation"
     >
       {/* Ambiente */}
@@ -67,7 +67,7 @@ export default function NeonPlatHeroTerminal() {
 
       {/* Topbar */}
       <div className={styles.topbar}>
-        <div className={`${styles.brand} ${styles.bootReveal}`} style={step(1)} data-testid="neonplat-terminal-brand">
+        <div className={`${styles.brand} ${styles.bootReveal}`} style={step(1)} data-testid="plat-core-terminal-brand">
           <span className={styles.bracket}>[</span>
           PLAT<span className={styles.slash}>//</span>CORE
           <span className={styles.bracket}>]</span>
@@ -88,12 +88,12 @@ export default function NeonPlatHeroTerminal() {
       {/* Conteúdo */}
       <div className={styles.content}>
         <div className={styles.copy}>
-          <div className={`${styles.eyebrow} ${styles.bootReveal}`} style={step(3)} data-testid="neonplat-terminal-eyebrow">
+          <div className={`${styles.eyebrow} ${styles.bootReveal}`} style={step(3)} data-testid="plat-core-terminal-eyebrow">
             <span className={styles.eyebrowId}>ID.001</span>
             PLAYSTATION TROPHY SERVICES
           </div>
 
-          <h1 className={styles.headline} aria-label={headline} data-testid="neonplat-terminal-headline">
+          <h1 className={styles.headline} aria-label={headline} data-testid="plat-core-terminal-headline">
             <span className={`${styles.line} ${styles.bootReveal}`} style={step(4)}>
               SUA PRÓXIMA
             </span>{" "}
@@ -109,11 +109,11 @@ export default function NeonPlatHeroTerminal() {
             </span>
           </h1>
 
-          <p className={`${styles.subheadline} ${styles.bootFade}`} style={step(7)} data-testid="neonplat-terminal-subheadline">
+          <p className={`${styles.subheadline} ${styles.bootFade}`} style={step(7)} data-testid="plat-core-terminal-subheadline">
             Sua central de conquistas PlayStation. Atendimento personalizado para platinas, troféus e DLCs.
           </p>
 
-          <ul className={`${styles.tags} ${styles.bootFade}`} style={step(8)} data-testid="neonplat-terminal-services">
+          <ul className={`${styles.tags} ${styles.bootFade}`} style={step(8)} data-testid="plat-core-terminal-services">
             {SERVICES.map((service) => (
               <li key={service} className={styles.tag}>
                 {service}
@@ -127,7 +127,7 @@ export default function NeonPlatHeroTerminal() {
               href={whatsappHref || "#contato"}
               target={whatsappHref ? "_blank" : undefined}
               rel={whatsappHref ? "noopener noreferrer" : undefined}
-              data-testid="neonplat-terminal-cta-whatsapp"
+              data-testid="plat-core-terminal-cta-whatsapp"
             >
               <MessageCircle className={styles.ctaIcon} aria-hidden="true" />
               SOLICITAR ORÇAMENTO
@@ -135,7 +135,7 @@ export default function NeonPlatHeroTerminal() {
             <a
               className={styles.ctaGhost}
               href="#servicos"
-              data-testid="neonplat-terminal-cta-services"
+              data-testid="plat-core-terminal-cta-services"
             >
               VER OS SERVIÇOS
               <span className={styles.ctaArrow} aria-hidden="true">↗</span>
