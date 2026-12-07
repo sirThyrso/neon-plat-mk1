@@ -28,6 +28,7 @@ function GameDetails({ game, initialPlatform, onClose }) {
   const platformRef = useRef(null);
   const [platform, setPlatform] = useState(game.platforms.includes(initialPlatform) ? initialPlatform : game.platforms[0]);
   const whatsappPending = !getWhatsAppUrl('');
+  const canContract = !game.pendingConfirmation && game.platforms.length > 0;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -49,22 +50,24 @@ function GameDetails({ game, initialPlatform, onClose }) {
       <GameCover game={game}/>
       <div className="game-details-content">
         <h2 id="game-details-title">{game.name}</h2>
-        <p className="game-platforms">{game.platforms.join(' / ')}{game.genre && ` · ${game.genre}`}</p>
+        <p className="game-platforms">{game.platforms.join(' / ') || game.pendingConfirmation}{game.genre && ` · ${game.genre}`}</p>
         <div className="game-price">{formatPrice(game.price)}</div>
-        <p>Serviço de conquista da platina completa, começando do zero, para a versão selecionada. O valor anunciado é por jogo e por plataforma.</p>
-        <label className="platform-selector" htmlFor="game-platform">VERSÃO DESEJADA
-          <select id="game-platform" ref={platformRef} value={platform} onChange={event => setPlatform(event.target.value)}>
-            {game.platforms.map(version => <option key={version} value={version}>{version}</option>)}
-          </select>
-        </label>
-        {game.platforms.length > 1 && <p className="platform-price-note">O preço é o mesmo para PS4 e PS5. Selecione a versão que deseja contratar.</p>}
-        {whatsappPending && <p className="whatsapp-notice" id="details-whatsapp-status" role="status">WhatsApp ainda não configurado. As solicitações estarão disponíveis após a configuração do contato.</p>}
-        <WhatsAppAction className="btn primary catalog-contract" message={getGameMessage(game, platform)} describedBy="details-whatsapp-status">CONTRATAR PLATINA COMPLETA</WhatsAppAction>
-        <div className="personalized-service">
-          <h3>JÁ TEM PROGRESSO?</h3>
-          <p>Solicite um orçamento personalizado para aproveitar seu progresso, conquistar troféus específicos ou consultar serviços de DLCs. O valor será avaliado conforme o pedido.</p>
-          <WhatsAppAction className="outline-btn" message={getGameMessage(game, platform, true)} describedBy="details-whatsapp-status">SOLICITAR ORÇAMENTO PERSONALIZADO</WhatsAppAction>
-        </div>
+        {canContract ? <>
+          <p>Serviço de conquista da platina completa, começando do zero, para a versão selecionada. O valor anunciado é por jogo e por plataforma.</p>
+          <label className="platform-selector" htmlFor="game-platform">VERSÃO DESEJADA
+            <select id="game-platform" ref={platformRef} value={platform} onChange={event => setPlatform(event.target.value)}>
+              {game.platforms.map(version => <option key={version} value={version}>{version}</option>)}
+            </select>
+          </label>
+          {game.platforms.length > 1 && <p className="platform-price-note">O preço é o mesmo para PS4 e PS5. Selecione a versão que deseja contratar.</p>}
+          {whatsappPending && <p className="whatsapp-notice" id="details-whatsapp-status" role="status">WhatsApp ainda não configurado. As solicitações estarão disponíveis após a configuração do contato.</p>}
+          <WhatsAppAction className="btn primary catalog-contract" message={getGameMessage(game, platform)} describedBy="details-whatsapp-status">CONTRATAR PLATINA COMPLETA</WhatsAppAction>
+          <div className="personalized-service">
+            <h3>JÁ TEM PROGRESSO?</h3>
+            <p>Solicite um orçamento personalizado para aproveitar seu progresso, conquistar troféus específicos ou consultar serviços de DLCs. O valor será avaliado conforme o pedido.</p>
+            <WhatsAppAction className="outline-btn" message={getGameMessage(game, platform, true)} describedBy="details-whatsapp-status">SOLICITAR ORÇAMENTO PERSONALIZADO</WhatsAppAction>
+          </div>
+        </> : <p className="whatsapp-notice">{game.pendingConfirmation}. A contratação será liberada após a confirmação.</p>}
         <button className="catalog-reset" type="button" onClick={onClose}>VOLTAR AO CATÁLOGO</button>
       </div>
     </div>
@@ -102,7 +105,7 @@ export default function Catalog() {
         <GameCover game={game}/>
         <div className="game-info">
           <h3><button type="button" className="game-card-trigger" aria-haspopup="dialog" aria-label={`Abrir detalhes de ${game.name}`} aria-describedby={`${game.id}-platforms ${game.id}-price`} onClick={() => setSelectedGame(game)}><span>{game.name}</span><ArrowUpRight size={16} aria-hidden="true"/></button></h3>
-          <p className="game-platforms" id={`${game.id}-platforms`}>{game.platforms.join(' / ')}</p>
+          <p className="game-platforms" id={`${game.id}-platforms`}>{[game.platforms.join(' / '), game.pendingConfirmation].filter(Boolean).join(' · ')}</p>
           <div className="game-price" id={`${game.id}-price`}><span className="game-price-prefix">A partir de</span>{formatPrice(game.price)}</div>
         </div>
       </article>)}

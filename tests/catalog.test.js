@@ -33,13 +33,41 @@ const expected = [
   ['Dark Souls II', ['PS4'], 200],
   ['Ghost of Tsushima', ['PS4'], 200],
   ['Phantom Blade Zero', ['PS5'], 250],
+  ["Marvel's Spider-Man Remastered", ['PS5'], 200],
+  ['Bloodborne', ['PS4'], 200],
+  ["Death Stranding Director's Cut", ['PS5'], 600],
+  ['Death Stranding 2: On the Beach', ['PS5'], 600],
+  ['Fallout 4', ['PS4', 'PS5'], 400],
+  ['Dragon Ball Xenoverse 2', ['PS4', 'PS5'], 250],
+  ['Amnesia: The Bunker', ['PS4'], 120],
+  ['Trepang2', ['PS5'], 300],
+  ['Atomfall', ['PS4', 'PS5'], 120],
+  ['Legacy of Kain: Soul Reaver 2', ['PS4', 'PS5'], 120],
+  ['Poppy Playtime: Chapter 2', ['PS5'], 120],
+  ['The Midnight Walk', ['PS5'], 120],
+  ['Sniper Elite: Resistance', ['PS4', 'PS5'], 150],
+  ['Fallout 76', ['PS4', 'PS5'], 220],
+  ['Ninja Gaiden: Ragebound', ['PS4', 'PS5'], 120],
+  ['Slitterhead', ['PS4', 'PS5'], 220],
+  ['Dungeons of Hinterberg', ['PS4', 'PS5'], 150],
+  ['Dying Light 2 Stay Human', ['PS4', 'PS5'], 350],
+  ['Metro Exodus', ['PS4', 'PS5'], 300],
+  ['Kingdom Come: Deliverance II', ['PS5'], 350],
+  ['Vampire Survivors', ['PS4', 'PS5'], 200],
+  ['Life is Strange: Double Exposure', ['PS5'], 150],
+  ['Kingdom Come: Deliverance', ['PS4', 'PS5'], 350],
+  ['Bramble: The Mountain King', ['PS4', 'PS5'], 120],
+  ['Flintlock: The Siege of Dawn', ['PS5'], 220],
+  ['Blasphemous 2', ['PS4', 'PS5'], 300],
+  ['Hollow Knight', ['PS4', 'PS5'], 300],
+  ['Poppy Playtime: Chapter 1', ['PS5'], 100],
 ];
 
-test('catálogo contém exatamente os 26 jogos, preços e plataformas informados', () => {
-  assert.equal(games.length, 26);
+test('catálogo contém exatamente os 54 jogos, preços e plataformas informados', () => {
+  assert.equal(games.length, expected.length);
   assert.deepEqual(games.map(({ name, platforms, price }) => [name, platforms, price]), expected);
-  assert.equal(new Set(games.map(game => game.id)).size, 26);
-  assert.equal(new Set(games.map(game => game.slug)).size, 26);
+  assert.equal(new Set(games.map(game => game.id)).size, expected.length);
+  assert.equal(new Set(games.map(game => game.slug)).size, expected.length);
   for (const game of games) {
     assert.match(game.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.ok(Number.isFinite(game.price));
@@ -55,14 +83,14 @@ test('busca ignora maiúsculas, espaços externos, acentos e variação de após
 });
 
 test('filtros de plataforma e gênero funcionam junto com a busca', () => {
-  assert.equal(filterGames(games).length, 26);
-  assert.equal(filterGames(games, { platform: 'PS4' }).length, 20);
-  assert.equal(filterGames(games, { platform: 'PS5' }).length, 19);
+  assert.equal(filterGames(games).length, expected.length);
+  assert.equal(filterGames(games, { platform: 'PS4' }).length, 38);
+  assert.equal(filterGames(games, { platform: 'PS5' }).length, 45);
   assert.deepEqual(filterGames(games, { search: 'devil may cry', platform: 'PS5', genre: 'Ação' }).map(game => game.name), ['Devil May Cry 5']);
   assert.equal(filterGames(games, { search: 'resident', platform: 'PS4', genre: 'Survival horror' }).length, 3);
   assert.equal(filterGames(games, { search: 'resident', genre: 'RPG' }).length, 0);
   assert.equal(filterGames(games, { search: 'jogo inexistente' }).length, 0);
-  assert.equal(filterGames(games, { search: '', platform: '', genre: '' }).length, 26);
+  assert.equal(filterGames(games, { search: '', platform: '', genre: '' }).length, expected.length);
 });
 
 test('preços são formatados em reais com centavos', () => {
@@ -72,11 +100,15 @@ test('preços são formatados em reais com centavos', () => {
 
 test('mensagens preservam o jogo, o preço e cada plataforma selecionada', () => {
   for (const game of games) {
+    if (game.pendingConfirmation) {
+      assert.throws(() => getGameMessage(game, game.platforms[0]), RangeError);
+      continue;
+    }
     for (const platform of game.platforms) {
       const complete = getGameMessage(game, platform);
-      assert.equal(complete, `Olá! Gostaria de contratar a platina completa de ${game.name} para ${platform}, pelo valor de ${formatPrice(game.price)}.`);
+      assert.equal(complete, `Olá! Gostaria de contratar com a PLAT//CORE a platina completa de ${game.name} para ${platform}, pelo valor de ${formatPrice(game.price)}.`);
       const personalized = getGameMessage(game, platform, true);
-      assert.equal(personalized, `Olá! Gostaria de solicitar um orçamento personalizado para ${game.name} no ${platform}. Já tenho algum progresso no jogo e gostaria de informar quais troféus faltam.`);
+      assert.equal(personalized, `Olá! Gostaria de solicitar à PLAT//CORE um orçamento personalizado para ${game.name} no ${platform}. Já tenho algum progresso no jogo e gostaria de informar quais troféus faltam.`);
       assert.ok(!personalized.includes(formatPrice(game.price)));
     }
     assert.throws(() => getGameMessage(game, 'PS3'), RangeError);
@@ -98,7 +130,7 @@ test('contato geral usa o número comercial e a mensagem padronizada', () => {
 });
 
 test('links comerciais codificam as mensagens de todos os jogos e plataformas sem perdas', () => {
-  for (const game of games) {
+  for (const game of games.filter(game => !game.pendingConfirmation)) {
     for (const platform of game.platforms) {
       for (const personalized of [false, true]) {
         const message = getGameMessage(game, platform, personalized);
